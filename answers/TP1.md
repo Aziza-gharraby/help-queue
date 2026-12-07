@@ -21,3 +21,9 @@
 **Question 2. Quel code d'erreur obtenez-vous pour `/helo`, et pourquoi ?**
 
 On obtient une erreur **404 Not Found**. Laravel compare l'adresse demandée avec les routes déclarées dans `routes/web.php`. Aucune route ne correspond à `/helo` (il n'existe que `/` et `/hello`), donc Laravel répond « page introuvable ».
+
+## Exercice 4 : une route avec un paramètre
+
+**Question 3. Pourquoi `/hello/a/b` ne fonctionne-t-il pas ?**
+
+`/hello/Azza` affiche « Hello Azza! », mais `/hello/a/b` renvoie une erreur **404**. Le paramètre `{name}` correspond à **un seul segment** de l'URL, c'est-à-dire du texte sans `/`. L'adresse `/hello/a/b` a deux segments après `/hello`, donc elle ne correspond ni à `/hello` ni à `/hello/{name}`. Aucune route ne convient, d'où le 404.
