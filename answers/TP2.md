@@ -97,3 +97,27 @@ Le code source (Ctrl+U) montre deux champs `type="hidden"` dans le formulaire :
 **Rien n'a changé dans le résultat.** Ce sont les mêmes 5 routes, avec les mêmes méthodes HTTP, URL, noms et méthodes du contrôleur. Seul le fichier `routes/web.php` est plus court : 2 lignes au lieu de 5. De plus, `Route::resource` place lui-même `tickets/create` avant `tickets/{ticket}`, donc le problème d'ordre de l'exercice 3 ne peut plus arriver.
 
 Cela fonctionne sans autre modification parce que nous avons suivi dès le début les **conventions de Laravel pour un contrôleur « ressource »**. Les méthodes s'appellent `index`, `create`, `store`, `show` et `destroy`, les routes sont nommées `tickets.index`, `tickets.show`… et le paramètre s'appelle `{ticket}`, ce qui correspond à `show(Ticket $ticket)`. `Route::resource` génère exactement ces noms. Les vues qui utilisent `route('tickets.show', $ticket)` continuent donc de marcher. `->only([...])` limite la génération aux 5 actions que nous avons écrites (pas d'`edit` ni d'`update`).
+
+## Exercice 8 : tests manuels
+
+Voir `answers/TP2-tests.md` : les 6 tests sont cochés.
+
+## Bonus : filtrer par sujet
+
+- Dans `TicketController@index`, `$request->query('topic')` lit le paramètre de l'URL. S'il fait partie de `Ticket::TOPICS`, on ajoute `where('topic', $topic)` à la requête. Une valeur inconnue (par exemple `?topic=Cooking`) est ignorée et toute la file s'affiche.
+- Dans `tickets/index.blade.php`, une ligne de liens est ajoutée au-dessus de la liste : « All » et un lien par sujet (`route('tickets.index', ['topic' => $topic])`). Le sujet actif est en gras grâce à `@class`.
+- Résultat : `/tickets?topic=Git` n'affiche que les 2 tickets Git (« 2 waiting for Git »).
+
+## Questions de fin de TP
+
+**1. Pourquoi `/tickets/create` répondait-il 404 avant le déplacement de sa route ?**
+
+Laravel examine les routes de haut en bas et prend la première qui correspond. La route `/tickets/{ticket}` était déclarée avant `/tickets/create`. Le mot `create` était donc pris pour un identifiant de ticket. La liaison de modèle cherchait alors un ticket avec l'id `create`, n'en trouvait pas et renvoyait 404. Il faut déclarer `/tickets/create` **avant** `/tickets/{ticket}` (`Route::resource` le fait automatiquement).
+
+**2. Contre quoi `@csrf` protège-t-il, et quelle erreur obtient-on sans lui ?**
+
+Il protège contre la **falsification de requête intersite (CSRF)** : un autre site ne peut pas faire envoyer un formulaire à notre application avec la session de l'utilisateur, car il ne connaît pas le jeton secret. Sans jeton, la requête venant d'un autre site est refusée avec l'erreur **419 Page Expired**. On l'a observé avec la page pirate sur `127.0.0.1:8001` et avec `curl`. Remarque : Laravel 13 accepte aussi une requête du même site signalée par `Sec-Fetch-Site: same-origin`, mais `@csrf` reste obligatoire dans tous les formulaires.
+
+**3. Pourquoi la validation doit-elle se faire sur le serveur, même si le formulaire limite déjà les choix ?**
+
+Le navigateur appartient à l'utilisateur. Il peut modifier le HTML (on l'a fait avec l'option `Cooking`), désactiver les contrôles ou envoyer une requête sans formulaire (curl, Postman). Seul le serveur est sous notre contrôle. La validation `validate()` est donc la seule garantie que les données enregistrées en base sont correctes.

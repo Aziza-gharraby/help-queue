@@ -12,6 +12,8 @@
         .topic { background: #eef2ff; border-radius: 99px; padding: 2px 10px; font-size: 14px; margin-left: 8px; }
         .flash { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 10px 14px; }
         .error { color: #b91c1c; }
+        .filters a { margin-right: 10px; }
+        .filters a.active { font-weight: 700; text-decoration: none; }
     </style>
 </head>
 <body>
