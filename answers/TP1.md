@@ -27,3 +27,11 @@ On obtient une erreur **404 Not Found**. Laravel compare l'adresse demandée ave
 **Question 3. Pourquoi `/hello/a/b` ne fonctionne-t-il pas ?**
 
 `/hello/Azza` affiche « Hello Azza! », mais `/hello/a/b` renvoie une erreur **404**. Le paramètre `{name}` correspond à **un seul segment** de l'URL, c'est-à-dire du texte sans `/`. L'adresse `/hello/a/b` a deux segments après `/hello`, donc elle ne correspond ni à `/hello` ni à `/hello/{name}`. Aucune route ne convient, d'où le 404.
+
+## Exercice 5 : une vue Blade
+
+**Question 4. Que voyez-vous pour `/hello/<marquee>Bob` ? Qu'en déduisez-vous sur le rôle de `{{ }}` ?**
+
+La page affiche littéralement le texte « Hello <marquee>Bob! ». La balise `<marquee>` n'est **pas interprétée** : le texte ne défile pas. Dans le code source de la page, on voit `Hello &lt;marquee&gt;Bob!`.
+
+`{{ }}` **échappe** donc le HTML (Laravel utilise `htmlspecialchars`) : les caractères `<`, `>`, `&` et les guillemets sont transformés en entités HTML avant l'affichage. Cela protège contre les attaques **XSS** : un utilisateur ne peut pas injecter du HTML ou du JavaScript dans la page en passant par l'URL ou un formulaire.
