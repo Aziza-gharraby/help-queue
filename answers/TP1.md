@@ -35,3 +35,15 @@ On obtient une erreur **404 Not Found**. Laravel compare l'adresse demandée ave
 La page affiche littéralement le texte « Hello <marquee>Bob! ». La balise `<marquee>` n'est **pas interprétée** : le texte ne défile pas. Dans le code source de la page, on voit `Hello &lt;marquee&gt;Bob!`.
 
 `{{ }}` **échappe** donc le HTML (Laravel utilise `htmlspecialchars`) : les caractères `<`, `>`, `&` et les guillemets sont transformés en entités HTML avant l'affichage. Cela protège contre les attaques **XSS** : un utilisateur ne peut pas injecter du HTML ou du JavaScript dans la page en passant par l'URL ou un formulaire.
+
+## Exercice 6 : un layout et un contrôleur
+
+La page `/tickets` s'affiche dans le layout `layouts/app.blade.php` : l'en-tête « Help Queue » vient du layout, le titre « Help queue » et le texte « Nobody is waiting yet. » viennent de la section `content` de `tickets/index.blade.php`.
+
+## Exercice 7 : la table des tickets
+
+**Question 5. Combien de colonnes la table contient-elle ? Lesquelles n'avez-vous pas écrites vous-même, et quelle ligne les a créées ?**
+
+`php artisan db:table tickets` affiche **7 colonnes** : `id`, `name`, `topic`, `description`, `status`, `created_at`, `updated_at`.
+
+Les colonnes `created_at` et `updated_at` n'ont pas été écrites une par une : elles sont créées par la ligne **`$table->timestamps();`**. De même, la colonne `id` (entier auto-incrémenté, clé primaire) vient de la ligne `$table->id();`, déjà présente dans la migration générée.
