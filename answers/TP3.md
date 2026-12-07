@@ -30,3 +30,19 @@ Un nouveau ticket (« Azza », sujet Database, « Ma migration ne passe pas ») 
 **Question 3. Combien de personnes sont devant vous ? Vérification avec la section Waiting.**
 
 Il y a **6 personnes** devant moi. Dans la file, la section **Waiting (7)** compte 7 tickets et le mien est le n°**7**. Il y a donc bien 6 tickets avant lui. Justen (en cours d'aide) et Erin (terminé) ne sont pas comptés, car le scope `waiting()` ne garde que le statut `waiting`. Le calcul compare les `id` (`where('id', '<', $ticket->id)`) et non les dates, parce que les tickets du seeder sont créés dans la même seconde.
+
+## Exercice 4 : une table pour les sujets
+
+Après `php artisan migrate:fresh --seed`, tinker confirme la relation :
+
+```
+php artisan tinker --execute='echo App\Models\Ticket::first()->topic->name;'
+Blade
+```
+
+**Question 4. Que contiennent maintenant les badges de sujet sur `/tickets` ? Pourquoi ?**
+
+Chaque badge affiche un **objet JSON complet** au lieu d'un nom, par exemple :
+`{"id":3,"name":"Blade","created_at":"2026-12-07T20:48:42.000000Z","updated_at":"2026-12-07T20:48:42.000000Z"}`.
+
+La colonne texte `topic` a été supprimée de la table `tickets` et remplacée par `topic_id`. Dans la vue, `{{ $ticket->topic }}` ne lit donc plus une colonne : il appelle la **relation** `topic()` (`belongsTo`), qui renvoie un **objet `Topic`** entier. Quand Blade affiche un modèle Eloquent avec `{{ }}`, Laravel le convertit en chaîne JSON avec tous ses attributs. Pour n'afficher que le nom, il faut écrire `{{ $ticket->topic->name }}` (exercice 5).
