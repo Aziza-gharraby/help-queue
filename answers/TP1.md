@@ -84,3 +84,12 @@ Une migration décrit en PHP la structure d'une table (création, colonnes, modi
 **3. Pourquoi `Ticket::create(...)` échouait-il avant l'ajout de `$fillable` ?**
 
 `create()` fait une **affectation de masse** : il remplit plusieurs colonnes à partir d'un tableau. Par sécurité, Eloquent refuse ce remplissage tant que le modèle ne déclare pas, dans `$fillable`, la liste des colonnes autorisées. Sans cette protection, un utilisateur pourrait envoyer dans un formulaire des champs non prévus (par exemple `status` ou `is_admin`) et les faire enregistrer. Laravel lance donc une `MassAssignmentException`.
+
+## Bonus : page de détail d'un ticket
+
+- Route : `Route::get('/tickets/{ticket}', [TicketController::class, 'show']);`
+- Contrôleur : `show(Ticket $ticket)` renvoie la vue `tickets.show`.
+- Vue `tickets/show.blade.php` : elle affiche le nom, le sujet, la description et la date (`$ticket->created_at->diffForHumans()`, par exemple « Asked 48 seconds ago »).
+- Dans la liste, chaque nom est un lien vers `/tickets/{id}`.
+
+**Que se passe-t-il pour `/tickets/999` ?** Laravel répond **404 Not Found**. Grâce à la liaison automatique des modèles (*route model binding*), le paramètre typé `Ticket $ticket` déclenche une recherche du ticket n°999 en base. Comme il n'existe pas, Laravel arrête la requête avec une erreur 404, avant même d'exécuter la méthode `show()`.
