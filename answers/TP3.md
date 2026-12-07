@@ -46,3 +46,11 @@ Chaque badge affiche un **objet JSON complet** au lieu d'un nom, par exemple :
 `{"id":3,"name":"Blade","created_at":"2026-12-07T20:48:42.000000Z","updated_at":"2026-12-07T20:48:42.000000Z"}`.
 
 La colonne texte `topic` a été supprimée de la table `tickets` et remplacée par `topic_id`. Dans la vue, `{{ $ticket->topic }}` ne lit donc plus une colonne : il appelle la **relation** `topic()` (`belongsTo`), qui renvoie un **objet `Topic`** entier. Quand Blade affiche un modèle Eloquent avec `{{ }}`, Laravel le convertit en chaîne JSON avec tous ses attributs. Pour n'afficher que le nom, il faut écrire `{{ $ticket->topic->name }}` (exercice 5).
+
+## Exercice 5 : utiliser la relation
+
+Avec `{{ $ticket->topic->name }}`, les badges affichent de nouveau des noms (Blade, Setup…). Le formulaire propose les 5 sujets de la table `topics`, triés par nom : Blade, Database, Git, Laravel, Setup. Leurs `value` sont les `id` (3, 4, 1, 2, 5). Un ticket créé avec le sujet Laravel est bien enregistré avec `topic_id = 2`. `Ticket::with('topic')` charge les sujets de toute la liste en une seule requête supplémentaire, au lieu d'une requête par ticket (problème « N+1 »).
+
+**Question 5. En remplaçant la valeur d'une option par 99, quel message obtenez-vous, et quelle règle l'a produit ?**
+
+Le formulaire est refusé avec le message **« The selected topic id is invalid. »** sous la liste des sujets. Il est produit par la règle **`exists:topics,id`** de `store()`. Elle vérifie qu'une ligne de la table `topics` a bien l'`id` 99. Comme aucun sujet n'a cet id, la validation échoue.
