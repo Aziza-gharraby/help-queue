@@ -54,3 +54,11 @@ Avec `{{ $ticket->topic->name }}`, les badges affichent de nouveau des noms (Bla
 **Question 5. En remplaçant la valeur d'une option par 99, quel message obtenez-vous, et quelle règle l'a produit ?**
 
 Le formulaire est refusé avec le message **« The selected topic id is invalid. »** sous la liste des sujets. Il est produit par la règle **`exists:topics,id`** de `store()`. Elle vérifie qu'une ligne de la table `topics` a bien l'`id` 99. Comme aucun sujet n'a cet id, la validation échoue.
+
+## Exercice 6 : une page par sujet
+
+Le badge de chaque carte est maintenant un lien vers `route('topics.show', $ticket->topic)`. La route `/topics/{topic}` utilise la liaison de modèle : `{topic}` est remplacé par l'id du sujet et `TopicController@show` reçoit directement l'objet `Topic`.
+
+**Question 6. Cliquez sur le badge d'un sujet. Combien de tickets compte ce sujet ?**
+
+En cliquant sur le badge **Blade** du premier ticket, on arrive sur `/topics/3` : « **Topic: Blade** — **3 tickets** » (Xavier, Anjali, Holden). Les tickets sont obtenus avec la relation `$topic->tickets()` (`hasMany`). Le nombre dépend du tirage aléatoire du seeder. À ce moment-là, la base contenait Git 2, Laravel 1, Blade 3, Database 1, Setup 2.
