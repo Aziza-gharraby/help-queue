@@ -47,3 +47,15 @@ La page `/tickets` s'affiche dans le layout `layouts/app.blade.php` : l'en-tête
 `php artisan db:table tickets` affiche **7 colonnes** : `id`, `name`, `topic`, `description`, `status`, `created_at`, `updated_at`.
 
 Les colonnes `created_at` et `updated_at` n'ont pas été écrites une par une : elles sont créées par la ligne **`$table->timestamps();`**. De même, la colonne `id` (entier auto-incrémenté, clé primaire) vient de la ligne `$table->id();`, déjà présente dans la migration générée.
+
+## Exercice 8 : premières données avec tinker
+
+**Question 6. Première ligne du message d'erreur :**
+
+```
+Illuminate\Database\Eloquent\MassAssignmentException  Add [name] to fillable property to allow mass assignment on [App\Models\Ticket].
+```
+
+*Remarque :* au tout premier essai, tinker a répondu `Class "Ticket" not found`, parce que le modèle venait d'être créé et que tinker ne connaissait pas encore la classe. Après `composer dump-autoload` et un redémarrage de tinker, il crée l'alias (`Aliasing 'Ticket' to 'App\Models\Ticket'`) et on obtient bien l'erreur ci-dessus.
+
+Après l'ajout de `$fillable` dans `app/Models/Ticket.php` et le redémarrage de tinker, les trois tickets (Lina, Omar, Sara) sont créés et `Ticket::count()` répond `3`.
