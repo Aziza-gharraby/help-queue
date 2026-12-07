@@ -94,3 +94,25 @@ Le projet a **démarré sans erreur** en suivant le README, sans aucune étape s
 - `npm install`, car `node_modules/` n'est pas dans Git et `composer run dev` lance Vite.
 
 *(Le test a été fait en clonant notre propre dépôt dans un dossier neuf, comme le ferait un voisin. L'échange de dépôts avec le voisin se fait en séance.)*
+
+## Bonus
+
+**1. Afficher `topic` au lieu de `topic id` dans les messages d'erreur.**
+Le troisième argument de `validate()` donne un nom lisible à un champ : `$request->validate([...], [], ['topic_id' => 'topic'])`. Les messages deviennent « The topic field is required. » et « The selected topic is invalid. » au lieu de « The topic id field is required. » et « The selected topic id is invalid. ».
+
+**2. Nombre de tickets par sujet.**
+Dans `index()`, `Topic::withCount('tickets')->orderBy('name')->get()` ajoute à chaque sujet un attribut `tickets_count`, calculé par une sous-requête `COUNT`. Au-dessus de la file, la vue affiche un lien par sujet avec ce nombre, par exemple « Blade (3) », « Database (1) », « Git (2) », « Laravel (1) », « Setup (2) ». Chaque lien ouvre la page du sujet.
+
+## Questions de fin de TP
+
+**1. Que fait `Ticket::waiting()`, et pourquoi un scope vaut-il mieux que de répéter le `where` ?**
+
+`Ticket::waiting()` appelle le scope `scopeWaiting`. Il renvoie une requête limitée aux tickets dont le statut est `waiting`, triés par `id` (`select * from "tickets" where "status" = ? order by "id" asc`). On peut ensuite enchaîner d'autres méthodes : `->count()`, `->where(...)`, `->with('topic')`. Le scope donne un **nom** à une règle métier (« être en attente ») et la définit **à un seul endroit**. On l'utilise dans `index()`, `show()` (position) et `/queue.json`. Si la règle change (autre tri, nouveau statut), on modifie une seule méthode au lieu de chercher tous les `where('status', 'waiting')` du projet. Le code est aussi plus lisible.
+
+**2. Quelle table contient la colonne `topic_id`, et pourquoi de ce côté de la relation ?**
+
+C'est la table **`tickets`**. La relation est « un sujet a **plusieurs** tickets, un ticket appartient à **un** sujet ». La clé étrangère va toujours du côté « plusieurs » (`belongsTo`) : chaque ticket stocke l'unique `id` de son sujet. Du côté `topics`, il faudrait stocker une liste d'identifiants dans une seule colonne, ce qui est impossible proprement dans une base relationnelle. `constrained()` ajoute en plus une contrainte de clé étrangère vers `topics.id`.
+
+**3. Qui, en dehors d'un navigateur, pourrait utiliser `/queue.json` ?**
+
+Tout programme capable de faire une requête HTTP et de lire du JSON. Par exemple : une **application mobile** de la file, un **écran d'affichage** dans la salle qui se rafraîchit seul, un **bot Discord ou Slack** qui annonce le prochain étudiant, un **script** (`curl`, Python) qui calcule des statistiques, ou une autre application web (front-end JavaScript, tableau de bord).
