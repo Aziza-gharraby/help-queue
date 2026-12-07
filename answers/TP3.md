@@ -62,3 +62,13 @@ Le badge de chaque carte est maintenant un lien vers `route('topics.show', $tick
 **Question 6. Cliquez sur le badge d'un sujet. Combien de tickets compte ce sujet ?**
 
 En cliquant sur le badge **Blade** du premier ticket, on arrive sur `/topics/3` : « **Topic: Blade** — **3 tickets** » (Xavier, Anjali, Holden). Les tickets sont obtenus avec la relation `$topic->tickets()` (`hasMany`). Le nombre dépend du tirage aléatoire du seeder. À ce moment-là, la base contenait Git 2, Laravel 1, Blade 3, Database 1, Setup 2.
+
+## Exercice 7 : la file en JSON
+
+La route `/` redirige maintenant vers `/tickets` (réponse **302**, `Location: http://localhost:8000/tickets`). La route `/queue.json` renvoie une collection Eloquent, que Laravel convertit automatiquement en JSON (`Content-Type: application/json`).
+
+**Question 7. Combien d'éléments contient la liste ? Quels champs contient l'objet `topic` ? Quel programme, autre qu'un navigateur, pourrait utiliser ces données ?**
+
+- La liste contient **9 éléments** : les 9 tickets au statut `waiting` au moment du test (les 8 du seeder et celui créé à l'exercice 5).
+- Chaque élément a les champs `id`, `name`, `description`, `status`, `created_at`, `updated_at`, `topic_id` et un objet **`topic`** chargé par `with('topic')`. L'objet `topic` contient **`id`, `name`, `created_at` et `updated_at`**.
+- Exemple de programme : une **application mobile** qui affiche la file d'attente, un **écran d'affichage** dans la salle de TP qui se met à jour seul, un **bot Discord/Slack** qui annonce le prochain étudiant, ou un script en ligne de commande (`curl http://localhost:8000/queue.json`).
