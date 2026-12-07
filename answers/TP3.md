@@ -72,3 +72,25 @@ La route `/` redirige maintenant vers `/tickets` (réponse **302**, `Location: h
 - La liste contient **9 éléments** : les 9 tickets au statut `waiting` au moment du test (les 8 du seeder et celui créé à l'exercice 5).
 - Chaque élément a les champs `id`, `name`, `description`, `status`, `created_at`, `updated_at`, `topic_id` et un objet **`topic`** chargé par `with('topic')`. L'objet `topic` contient **`id`, `name`, `created_at` et `updated_at`**.
 - Exemple de programme : une **application mobile** qui affiche la file d'attente, un **écran d'affichage** dans la salle de TP qui se met à jour seul, un **bot Discord/Slack** qui annonce le prochain étudiant, ou un script en ligne de commande (`curl http://localhost:8000/queue.json`).
+
+## Exercice 8 : un projet que quelqu'un d'autre peut lancer
+
+Le `README.md` de Laravel a été remplacé par les instructions d'installation du projet, dans l'ordre demandé : `git clone`, `cd`, `composer install`, `npm install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan migrate --seed`, `composer run dev`.
+
+Pour vérifier le README, le dépôt a été **cloné dans un dossier vide**, puis les commandes ont été suivies une par une :
+
+1. `git clone … help-queue` puis `cd help-queue` : le dossier ne contient ni `vendor/`, ni `node_modules/`, ni `.env`, ni `database.sqlite` (tous ignorés par Git).
+2. `composer install` puis `npm install` : les dépendances sont installées (`found 0 vulnerabilities`).
+3. `cp .env.example .env` puis `php artisan key:generate` : « Application key set successfully. »
+4. `php artisan migrate --seed` affiche « The SQLite database configured for this application does not exist: database/database.sqlite. Would you like to create it? ». Après la réponse **Yes**, les 6 migrations passent et le seeder s'exécute.
+5. `composer run dev` démarre le serveur. Le port 8000 était déjà pris par le projet d'origine, donc `artisan serve` a choisi `http://127.0.0.1:8001`. La page d'accueil redirige vers la file, qui affiche les 8 tickets d'exemple.
+
+**Question 8. Le projet de votre voisin a-t-il démarré ? Si non, quelle étape manquait dans son README ?**
+
+Le projet a **démarré sans erreur** en suivant le README, sans aucune étape supplémentaire. Les points importants sont :
+
+- `cp .env.example .env` et `php artisan key:generate`, car le `.env` n'est pas dans Git. Sans clé, Laravel affiche « No application encryption key has been specified ».
+- répondre **yes** à la création de `database.sqlite`.
+- `npm install`, car `node_modules/` n'est pas dans Git et `composer run dev` lance Vite.
+
+*(Le test a été fait en clonant notre propre dépôt dans un dossier neuf, comme le ferait un voisin. L'échange de dépôts avec le voisin se fait en séance.)*
