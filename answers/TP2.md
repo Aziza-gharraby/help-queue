@@ -49,3 +49,19 @@ Le nom **reste dans le champ** après le refus du formulaire. C'est l'attribut `
 **Question 6. Le troisième essai est refusé alors que le formulaire ne proposait pas `Cooking`. Pourquoi faut-il toujours valider côté serveur ?**
 
 Le formulaire HTML est entièrement contrôlé par le navigateur, donc par l'utilisateur. On peut modifier les options avec les outils de développement, supprimer les attributs `required`, ou envoyer une requête directement avec `curl` ou Postman sans passer par le formulaire. Les limites côté client ne servent qu'au confort de l'utilisateur et **n'offrent aucune sécurité**. Seule la validation sur le serveur (`Rule::in(Ticket::TOPICS)`) garantit que les données enregistrées sont correctes.
+
+## Exercice 6 : supprimer un ticket
+
+En cliquant sur **Remove**, le navigateur affiche la confirmation « Remove this ticket? ». Après **OK**, on revient sur la file avec le message vert « Ticket removed. » et le ticket a disparu.
+
+**Question 7. Quels champs cachés contient le formulaire de suppression, et à quoi sert chacun ?**
+
+Le code source (Ctrl+U) montre deux champs `type="hidden"` dans le formulaire :
+
+```html
+<input type="hidden" name="_token" value="q0BbPt9AEWdGoWY4Ex0CwnjgQcQrBldL4dL9lotK" autocomplete="off">
+<input type="hidden" name="_method" value="DELETE">
+```
+
+- `_token` est produit par `@csrf`. C'est le jeton secret de la session. Laravel le compare à celui de la session pour refuser les requêtes venant d'un autre site (protection CSRF, erreur 419 sinon).
+- `_method` est produit par `@method('DELETE')`. Un formulaire HTML ne sait envoyer que `GET` ou `POST`. Le formulaire est donc envoyé en `POST`, et Laravel lit ce champ pour traiter la requête comme un `DELETE`. Elle arrive ainsi sur la route `Route::delete('/tickets/{ticket}', ...)` (*method spoofing*).
