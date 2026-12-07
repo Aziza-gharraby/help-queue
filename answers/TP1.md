@@ -6,3 +6,18 @@
 
 - `.env` contient la configuration propre à chaque machine et surtout des secrets (la clé `APP_KEY`, les mots de passe de base de données, les clés d'API…). Il ne doit jamais être publié sur GitHub. Le dépôt contient à la place `.env.example`, un modèle sans secrets que chacun copie en `.env`.
 - `vendor/` contient les bibliothèques téléchargées par Composer (le framework Laravel lui-même et ses dépendances). Ce dossier est très lourd et il se recrée à l'identique avec `composer install` grâce aux fichiers `composer.json` et `composer.lock`, qui eux sont versionnés. Il est inutile de le stocker dans Git.
+
+## Exercice 2 : découverte du projet
+
+| Fichier | Information relevée |
+|---|---|
+| `routes/web.php` | `Route::get('/', function () { return view('welcome'); });` : la route `/` renvoie la vue `welcome` |
+| `.env` | `DB_CONNECTION=sqlite` |
+| `database/migrations/` | **3** migrations : `create_users_table`, `create_cache_table`, `create_jobs_table` |
+| `app/Models/User.php` | `#[Fillable(['name', 'email', 'password'])]` : les champs `name`, `email` et `password` |
+
+## Exercice 3 : une première route
+
+**Question 2. Quel code d'erreur obtenez-vous pour `/helo`, et pourquoi ?**
+
+On obtient une erreur **404 Not Found**. Laravel compare l'adresse demandée avec les routes déclarées dans `routes/web.php`. Aucune route ne correspond à `/helo` (il n'existe que `/` et `/hello`), donc Laravel répond « page introuvable ».
