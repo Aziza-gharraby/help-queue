@@ -33,3 +33,19 @@ Le code attendu est **419 Page Expired** : la requête POST est refusée parce q
 *Observation réelle avec Laravel 13 :* en retirant `@csrf` puis en envoyant le formulaire depuis notre propre page, Chrome n'a **pas** reçu d'erreur et le ticket a été créé. Laravel 13 utilise le middleware `PreventRequestForgery`, qui accepte aussi une requête si le navigateur indique, avec l'en-tête `Sec-Fetch-Site: same-origin`, qu'elle vient du même site. Pour voir la protection agir, on a simulé une attaque : une page servie par un **autre site** (`http://127.0.0.1:8001`) envoie un formulaire vers `http://localhost:8000/tickets` sans jeton. Laravel répond **419 Page Expired** et aucun ticket n'est créé. Avec `curl` (`Sec-Fetch-Site: cross-site`, sans jeton), on obtient aussi HTTP 419.
 
 Ce jeton protège contre l'attaque **CSRF** (*Cross-Site Request Forgery*, falsification de requête intersite). Un site malveillant pourrait faire envoyer, par le navigateur d'un utilisateur connecté, une requête à notre application à son insu. Le jeton secret, généré par Laravel et placé dans un champ caché du formulaire, ne peut pas être deviné par le site pirate : sa requête est donc rejetée.
+
+## Exercice 5 : la validation
+
+| Essai | Message(s) affiché(s) |
+|---|---|
+| 1. Formulaire complètement vide | `The name field is required.` et `The topic field is required.` |
+| 2. Nom rempli (« Azza »), sujet vide | `The topic field is required.` (le nom reste rempli) |
+| 3. Option modifiée en `Cooking` avec les outils de développement | `The selected topic is invalid.` |
+
+**Question 5. Dans le deuxième essai, que devient le nom que vous aviez tapé ? Quelle partie de la vue en est responsable ?**
+
+Le nom **reste dans le champ** après le refus du formulaire. C'est l'attribut `value="{{ old('name') }}"` du champ `<input>` qui s'en charge. Quand la validation échoue, Laravel redirige vers le formulaire et garde en session les valeurs envoyées. La fonction `old('name')` les relit. Pour le `<select>`, c'est `@selected(old('topic') === $topic)` qui joue le même rôle.
+
+**Question 6. Le troisième essai est refusé alors que le formulaire ne proposait pas `Cooking`. Pourquoi faut-il toujours valider côté serveur ?**
+
+Le formulaire HTML est entièrement contrôlé par le navigateur, donc par l'utilisateur. On peut modifier les options avec les outils de développement, supprimer les attributs `required`, ou envoyer une requête directement avec `curl` ou Postman sans passer par le formulaire. Les limites côté client ne servent qu'au confort de l'utilisateur et **n'offrent aucune sécurité**. Seule la validation sur le serveur (`Rule::in(Ticket::TOPICS)`) garantit que les données enregistrées sont correctes.
