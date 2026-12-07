@@ -59,3 +59,28 @@ Illuminate\Database\Eloquent\MassAssignmentException  Add [name] to fillable pro
 *Remarque :* au tout premier essai, tinker a répondu `Class "Ticket" not found`, parce que le modèle venait d'être créé et que tinker ne connaissait pas encore la classe. Après `composer dump-autoload` et un redémarrage de tinker, il crée l'alias (`Aliasing 'Ticket' to 'App\Models\Ticket'`) et on obtient bien l'erreur ci-dessus.
 
 Après l'ajout de `$fillable` dans `app/Models/Ticket.php` et le redémarrage de tinker, les trois tickets (Lina, Omar, Sara) sont créés et `Ticket::count()` répond `3`.
+
+## Exercice 9 : afficher les tickets
+
+**Question 7. Quel numéro porte votre ticket dans la liste, et pourquoi celui-là ?**
+
+Mon ticket (Azza) porte le **numéro 4**. Le contrôleur récupère les tickets avec `Ticket::orderBy('created_at')->get()` : ils sont triés du plus ancien au plus récent. Mon ticket a été créé après ceux de Lina, Omar et Sara, donc il arrive en dernier. Le numéro affiché vient de `$loop->iteration`, qui compte les passages dans la boucle `@forelse` (1, 2, 3, 4) : c'est une position dans la liste, pas l'`id` du ticket.
+
+## Questions de fin de TP
+
+**1. Quand vous ouvrez `/tickets`, par quels fichiers la requête passe-t-elle, et dans quel ordre ?**
+
+1. `public/index.php` : point d'entrée unique de l'application, qui démarre Laravel.
+2. `routes/web.php` : Laravel cherche la route `GET /tickets`, qui pointe vers `TicketController@index`.
+3. `app/Http/Controllers/TicketController.php` : la méthode `index()` demande les tickets au modèle.
+4. `app/Models/Ticket.php` : le modèle Eloquent interroge la table `tickets` de la base SQLite (`database/database.sqlite`).
+5. `resources/views/tickets/index.blade.php` : la vue reçoit `$tickets` et construit la liste.
+6. `resources/views/layouts/app.blade.php` : le layout entoure la vue (`@extends`). Le HTML final est renvoyé au navigateur.
+
+**2. À quoi sert une migration ? Pourquoi est-ce préférable à une table créée à la main ?**
+
+Une migration décrit en PHP la structure d'une table (création, colonnes, modifications) et la façon d'annuler ce changement (`down()`). Elle est préférable à une table créée à la main parce qu'elle est **versionnée avec le code dans Git**. N'importe qui peut recréer exactement la même base avec `php artisan migrate`, sur son ordinateur comme sur le serveur. L'historique des changements est conservé, on peut revenir en arrière, et aucune étape manuelle ne risque d'être oubliée.
+
+**3. Pourquoi `Ticket::create(...)` échouait-il avant l'ajout de `$fillable` ?**
+
+`create()` fait une **affectation de masse** : il remplit plusieurs colonnes à partir d'un tableau. Par sécurité, Eloquent refuse ce remplissage tant que le modèle ne déclare pas, dans `$fillable`, la liste des colonnes autorisées. Sans cette protection, un utilisateur pourrait envoyer dans un formulaire des champs non prévus (par exemple `status` ou `is_admin`) et les faire enregistrer. Laravel lance donc une `MassAssignmentException`.
