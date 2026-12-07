@@ -65,3 +65,35 @@ Le code source (Ctrl+U) montre deux champs `type="hidden"` dans le formulaire :
 
 - `_token` est produit par `@csrf`. C'est le jeton secret de la session. Laravel le compare à celui de la session pour refuser les requêtes venant d'un autre site (protection CSRF, erreur 419 sinon).
 - `_method` est produit par `@method('DELETE')`. Un formulaire HTML ne sait envoyer que `GET` ou `POST`. Le formulaire est donc envoyé en `POST`, et Laravel lit ce champ pour traiter la requête comme un `DELETE`. Elle arrive ainsi sur la route `Route::delete('/tickets/{ticket}', ...)` (*method spoofing*).
+
+## Exercice 7 : regrouper les routes
+
+**Avant** (cinq routes écrites à la main), `php artisan route:list --path=tickets` :
+
+```
+  GET|HEAD   tickets ............ tickets.index › TicketController@index
+  POST       tickets ............ tickets.store › TicketController@store
+  GET|HEAD   tickets/create ..... tickets.create › TicketController@create
+  GET|HEAD   tickets/{ticket} ... tickets.show › TicketController@show
+  DELETE     tickets/{ticket} ... tickets.destroy › TicketController@destroy
+
+  Showing [5] routes
+```
+
+**Après** `Route::resource('tickets', TicketController::class)->only([...])` :
+
+```
+  GET|HEAD   tickets ............ tickets.index › TicketController@index
+  POST       tickets ............ tickets.store › TicketController@store
+  GET|HEAD   tickets/create ..... tickets.create › TicketController@create
+  GET|HEAD   tickets/{ticket} ... tickets.show › TicketController@show
+  DELETE     tickets/{ticket} ... tickets.destroy › TicketController@destroy
+
+  Showing [5] routes
+```
+
+**Question 8. Qu'est-ce qui a changé ? Pourquoi `Route::resource` fonctionne-t-il avec votre contrôleur sans autre modification ?**
+
+**Rien n'a changé dans le résultat.** Ce sont les mêmes 5 routes, avec les mêmes méthodes HTTP, URL, noms et méthodes du contrôleur. Seul le fichier `routes/web.php` est plus court : 2 lignes au lieu de 5. De plus, `Route::resource` place lui-même `tickets/create` avant `tickets/{ticket}`, donc le problème d'ordre de l'exercice 3 ne peut plus arriver.
+
+Cela fonctionne sans autre modification parce que nous avons suivi dès le début les **conventions de Laravel pour un contrôleur « ressource »**. Les méthodes s'appellent `index`, `create`, `store`, `show` et `destroy`, les routes sont nommées `tickets.index`, `tickets.show`… et le paramètre s'appelle `{ticket}`, ce qui correspond à `show(Ticket $ticket)`. `Route::resource` génère exactement ces noms. Les vues qui utilisent `route('tickets.show', $ticket)` continuent donc de marcher. `->only([...])` limite la génération aux 5 actions que nous avons écrites (pas d'`edit` ni d'`update`).
