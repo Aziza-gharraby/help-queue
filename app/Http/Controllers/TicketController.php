@@ -8,22 +8,12 @@ use Illuminate\Validation\Rule;
 
 class TicketController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $topic = $request->query('topic');
-
-        $query = Ticket::orderBy('created_at');
-
-        if (in_array($topic, Ticket::TOPICS, true)) {
-            $query->where('topic', $topic);
-        } else {
-            $topic = null;
-        }
-
         return view('tickets.index', [
-            'tickets' => $query->get(),
-            'topics' => Ticket::TOPICS,
-            'currentTopic' => $topic,
+            'helping' => Ticket::helping()->get(),
+            'waiting' => Ticket::waiting()->get(),
+            'doneCount' => Ticket::where('status', 'done')->count(),
         ]);
     }
 
