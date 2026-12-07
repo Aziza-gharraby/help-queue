@@ -21,3 +21,15 @@ On obtient une page **404 Not Found**. Ce n'est pas notre code qui a cherché le
 On obtient une **404 Not Found**. Laravel essaie les routes dans l'ordre où elles sont écrites. La route `/tickets/{ticket}` était placée **avant** `/tickets/create`, et le mot `create` correspond au paramètre `{ticket}`. Laravel a donc choisi la route `show` et a cherché un ticket dont l'`id` vaut `create`. Aucun ticket ne correspond, d'où la 404. La route `create` n'est jamais atteinte.
 
 Après avoir déplacé la route `create` **au-dessus** de `{ticket}`, la page affiche l'erreur `Route [tickets.store] not defined.` : c'est normal, la route `store` utilisée par le formulaire n'existe pas encore.
+
+## Exercice 4 : enregistrer le formulaire
+
+Après l'envoi du formulaire, on revient sur la file. Le message vert « You are in the queue! » s'affiche une seule fois (il est stocké en session « flash ») et le nouveau ticket apparaît en dernier.
+
+**Question 4. Quel code d'erreur avez-vous obtenu sans `@csrf` ? Contre quel type d'attaque ce jeton protège-t-il ?**
+
+Le code attendu est **419 Page Expired** : la requête POST est refusée parce qu'elle ne contient pas de jeton CSRF valide.
+
+*Observation réelle avec Laravel 13 :* en retirant `@csrf` puis en envoyant le formulaire depuis notre propre page, Chrome n'a **pas** reçu d'erreur et le ticket a été créé. Laravel 13 utilise le middleware `PreventRequestForgery`, qui accepte aussi une requête si le navigateur indique, avec l'en-tête `Sec-Fetch-Site: same-origin`, qu'elle vient du même site. Pour voir la protection agir, on a simulé une attaque : une page servie par un **autre site** (`http://127.0.0.1:8001`) envoie un formulaire vers `http://localhost:8000/tickets` sans jeton. Laravel répond **419 Page Expired** et aucun ticket n'est créé. Avec `curl` (`Sec-Fetch-Site: cross-site`, sans jeton), on obtient aussi HTTP 419.
+
+Ce jeton protège contre l'attaque **CSRF** (*Cross-Site Request Forgery*, falsification de requête intersite). Un site malveillant pourrait faire envoyer, par le navigateur d'un utilisateur connecté, une requête à notre application à son insu. Le jeton secret, généré par Laravel et placé dans un champ caché du formulaire, ne peut pas être deviné par le site pirate : sa requête est donc rejetée.
