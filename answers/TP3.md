@@ -22,3 +22,11 @@ Après **Start helping** sur le ticket de Justen, la file affiche Justen sous **
 ```
 
 Le scope produit la requête SQL `select * from "tickets" where "status" = ? order by "id" asc`. Le `?` est un paramètre lié : Laravel envoie la valeur `'waiting'` séparément, ce qui protège contre l'injection SQL. Le `orderBy('id')` du scope ajoute le `order by "id" asc`.
+
+## Exercice 3 : la position dans la file
+
+Un nouveau ticket (« Azza », sujet Database, « Ma migration ne passe pas ») a été créé avec le formulaire. Sa page `/tickets/10` affiche : **« 6 people ahead of you. »**
+
+**Question 3. Combien de personnes sont devant vous ? Vérification avec la section Waiting.**
+
+Il y a **6 personnes** devant moi. Dans la file, la section **Waiting (7)** compte 7 tickets et le mien est le n°**7**. Il y a donc bien 6 tickets avant lui. Justen (en cours d'aide) et Erin (terminé) ne sont pas comptés, car le scope `waiting()` ne garde que le statut `waiting`. Le calcul compare les `id` (`where('id', '<', $ticket->id)`) et non les dates, parce que les tickets du seeder sont créés dans la même seconde.
